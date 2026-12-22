@@ -22,8 +22,12 @@
 body { background: #fbfcfb; color: #121c16; font-family: "Nanum Myeongjo", AppleMyungjo, Batang, serif; font-size: 17px; line-height: 1.75; text-align: center; word-break: keep-all; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 /* 사진의 벽은 흰색이라 multiply로 겹치면 페이지 배경과 이어진다 */
 .leaf img { display: block; width: 100%; height: auto; mix-blend-mode: multiply }
-.card { padding: 0 24px }
-.leaf { display: block; margin: 0 auto; max-width: 520px }
+/* 잎은 글 뒤까지 뻗고, 글 쪽은 배경색 막(--veil)을 덮어 희미하게 한다. 더 연하게 하려면 숫자를 1에 가깝게.
+   .leaf에 z-index, mask, transform을 주면 사진 테두리가 보이니 쓰지 않는다 */
+.invite { --w: min(155vw, 820px); --veil: rgba(251,252,251,.84); position: relative; overflow: hidden }
+.leaf { display: block; position: absolute; top: 0; left: calc(50% - var(--w) * .42); width: var(--w) }
+.leaf::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #fbfcfb, rgba(251,252,251,0) 24%), linear-gradient(rgba(251,252,251,0) 26%, var(--veil) 56%) }
+.card { position: relative; z-index: 1; padding: calc(var(--w) * .375) 24px 0 }
 h1 { position: relative; font-size: clamp(24px, 7.4vw, 32px); line-height: 1.38; font-weight: 800; letter-spacing: -.01em; color: #14301f }
 h1 span { display: block }
 .msg { margin-top: 22px }
@@ -39,14 +43,14 @@ dd span { white-space: nowrap }
 .way { max-width: 720px; margin: 0 auto; padding: 64px 24px 56px }
 h2 { font-size: 24px; line-height: 1.4; font-weight: 800; color: #14301f }
 .map { margin-top: 16px; aspect-ratio: 4 / 3; border: 1px solid #d5ddd8; background: #f1f4f2; display: flex; align-items: center; justify-content: center; padding: 20px; color: #3f4c45 }
-@media (max-height: 500px) and (max-width: 899px) { .leaf { max-width: 300px } }
+@media (max-height: 500px) and (max-width: 899px) { .invite { --w: 440px } }
 @media (max-width: 349px) { .msg br { display: none } .msg p { text-wrap: balance } }
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
-  .invite { --x: max(470px, 52vw); position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden }
-  /* --x = 글이 시작하는 위치. 사진 폭을 --x에 묶어 어떤 창에서도 잎이 글 앞에서 멈춘다.
-     .leaf에 z-index나 mask를 주면 사진의 흰 바탕이 배경과 섞이지 않아 테두리가 보인다 */
-  .leaf { position: absolute; left: 0; bottom: max(0px, (100vh - var(--x) * .8) * .4); margin: 0; max-width: none; width: calc(var(--x) * 1.26) }
-  .card { position: relative; z-index: 1; width: 460px; padding: 48px 0; margin-left: var(--x) }
+  .invite { --x: max(470px, 52vw); --w: min(var(--x) * 1.75, 165vh); min-height: 100vh; display: flex; align-items: center }
+  /* --x = 글이 시작하는 위치 */
+  .leaf { top: auto; left: 0; bottom: calc((100vh - var(--w) * .667) / 2) }
+  .leaf::after { background: linear-gradient(90deg, rgba(251,252,251,0) calc(var(--x) - 190px), var(--veil) calc(var(--x) + 30px)) }
+  .card { width: 460px; padding: 48px 0; margin-left: var(--x) }
   h1 { font-size: 36px }
   .msg { font-size: 19px; margin-top: 26px }
   .way { padding: 72px 24px 88px }
@@ -66,10 +70,7 @@ h2 { font-size: 24px; line-height: 1.4; font-weight: 800; color: #14301f }
 </head>
 <body>
 <section class="invite">
-  <picture class="leaf">
-    <source media="(min-width: 900px) and (min-aspect-ratio: 5/4)" srcset="leaf-wide.jpg?v=3" width="1800" height="1200">
-    <img src="leaf-phone.jpg?v=3" width="1200" height="933" alt="">
-  </picture>
+  <div class="leaf"><img src="leaf-wide.jpg?v=3" width="1800" height="1200" alt=""></div>
   <div class="card">
     <h1><span>신용섭 교수님 정년퇴임</span><span>기념 모임에 초대합니다</span></h1>
     <div class="msg">
